@@ -232,13 +232,13 @@ Mandatory testing with Google Test & Google Mock (headless CI compliant):
 
 ### `libs/bus/` (Lock-Free Transport Library)
 - [x] **Lock-Free SPSC Ring Buffer:** Implement cache-line padded (`alignas(64)`), zero-allocation `RingBuffer<T, Capacity>`.
-- [ ] **Shared Ring Layout & Header:** Implement `SharedRingHeader` with magic number, version, engine state, and heartbeat.
-- [ ] **Transport Abstraction:** Implement `ITransportChannel<T>` interface and `InProcessTransportChannel<T>`.
-- [ ] **POSIX Shared Memory Transport:** Implement `ShmTransportChannel<T>` using `shm_open`, `ftruncate`, `mmap`, and `munmap`.
-- [ ] **Hardware Clock Singleton:** Implement `HardwareClock` (**Singleton** pattern) in `libs/bus/include/bus/HardwareClock.hpp` for CPU TSC cycle-to-nanosecond calibration.
-- [ ] **Channel Decorator:** Implement `LatencyMeasuringChannelDecorator<T>` (**Decorator** pattern) for queue and backpressure profiling.
-- [ ] **Transport Abstract Factory:** Implement `TransportFactory`, `ShmTransportFactory`, and `InProcessTransportFactory` (**Abstract Factory** pattern).
-- [ ] **Unit Tests for Bus:** Multi-threaded stress tests verifying lock-free concurrency and zero message loss.
+- [x] **Shared Ring Layout & Header:** Implement `SharedRingHeader` with magic number, version, engine state, and heartbeat.
+- [x] **Transport Abstraction:** Implement `ITransportChannel<T>` interface and `InProcessTransportChannel<T>`.
+- [x] **POSIX Shared Memory Transport:** Implement `ShmTransportChannel<T>` using `shm_open`, `ftruncate`, `mmap`, and `munmap`.
+- [x] **Hardware Clock Singleton:** Implement `HardwareClock` (**Singleton** pattern) in `libs/bus/include/bus/HardwareClock.hpp` for CPU TSC cycle-to-nanosecond calibration.
+- [x] **Channel Decorator:** Implement `LatencyMeasuringChannelDecorator<T>` (**Decorator** pattern) for queue and backpressure profiling.
+- [x] **Transport Abstract Factory:** Implement `TransportFactory`, `ShmTransportFactory`, and `InProcessTransportFactory` (**Abstract Factory** pattern).
+- [x] **Unit Tests for Bus:** Multi-threaded stress tests verifying lock-free concurrency and zero message loss.
 
 ### `apps/feed/` (Market Feed Ingestion Service)
 - [ ] **Component Migration:** Move `OrderGenerator` and `LobsterOrderLoader` from core engine into `apps/feed/`.
