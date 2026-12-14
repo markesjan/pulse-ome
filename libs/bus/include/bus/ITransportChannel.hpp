@@ -30,10 +30,10 @@ public:
     [[nodiscard]] virtual bool pop(T& item) noexcept = 0;
 
     virtual void close() noexcept = 0;
-    [[nodiscard]] virtual bool isClosed() const noexcept = 0;
-    [[nodiscard]] virtual std::size_t size() const noexcept = 0;
-    [[nodiscard]] virtual std::size_t capacity() const noexcept = 0;
-    [[nodiscard]] virtual bool empty() const noexcept = 0;
+    virtual bool isClosed() const noexcept = 0;
+    virtual std::size_t size() const noexcept = 0;
+    virtual std::size_t capacity() const noexcept = 0;
+    virtual bool empty() const noexcept = 0;
 
 protected:
     ITransportChannel() = default;
