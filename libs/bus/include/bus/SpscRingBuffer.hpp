@@ -25,6 +25,7 @@
 namespace pulse::bus {
 
 template <proto::Transportable T, std::size_t Capacity>
+    requires(std::has_single_bit(Capacity))
 class SpscRingBuffer {
 public:
     template <typename... Args>
@@ -102,7 +103,7 @@ public:
         readIdx.store(currReadIdx + 1, std::memory_order::release);
     }
 
-    [[nodiscard]] std::size_t size() const noexcept {
+    std::size_t size() const noexcept {
         const auto currReadIdx = readIdx.load(std::memory_order::acquire);
         const auto currWriteIdx = writeIdx.load(std::memory_order::acquire);
 
@@ -112,11 +113,11 @@ public:
         return std::min(currWriteIdx - currReadIdx, Capacity);
     }
 
-    [[nodiscard]] bool empty() const noexcept { return size() == 0; }
+    bool empty() const noexcept { return size() == 0; }
 
-    [[nodiscard]] bool full() const noexcept { return size() >= Capacity; }
+    bool full() const noexcept { return size() >= Capacity; }
 
-    [[nodiscard]] static constexpr std::size_t capacity() noexcept { return Capacity; }
+    static constexpr std::size_t capacity() noexcept { return Capacity; }
 
 private:
     static constexpr bool HAS_EXACT_CACHE_FIT =
@@ -124,6 +125,7 @@ private:
     static constexpr std::size_t SLOT_ALIGNMENT =
         HAS_EXACT_CACHE_FIT ? alignof(T)
                             : std::max<std::size_t>(alignof(T), proto::CACHE_LINE_SIZE);
+    static constexpr std::size_t INDEX_MASK = Capacity - 1;
 
     struct alignas(SLOT_ALIGNMENT) Slot {
         T value{};
@@ -133,11 +135,7 @@ private:
     alignas(proto::CACHE_LINE_SIZE) std::atomic<proto::RingBufferIndex> readIdx{0};
     alignas(proto::CACHE_LINE_SIZE) std::array<Slot, Capacity> buffer{};
 
-    static constexpr std::size_t INDEX_MASK = Capacity - 1;
-
-    static_assert(std::has_single_bit(Capacity), "Capacity must be a power of two");
-    static_assert(std::atomic<proto::RingBufferIndex>::is_always_lock_free,
-                  "Ring buffer index type must be lock-free");
+    static_assert(std::atomic<proto::RingBufferIndex>::is_always_lock_free);
     static_assert(proto::CACHE_LINE_SIZE % sizeof(Slot) == 0 ||
                       sizeof(Slot) % proto::CACHE_LINE_SIZE == 0,
                   "Slot doesn't prevent cache-line straddling");
