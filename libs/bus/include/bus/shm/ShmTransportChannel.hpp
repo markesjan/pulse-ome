@@ -190,7 +190,8 @@ private:
         if (fd < 0)
             throw std::system_error(errno, std::generic_category(), "shm_open(Attach) failed");
 
-        struct stat st{};
+        struct stat st {};
+
         if (::fstat(fd, &st) != 0) {
             const int savedErrno = errno;
             ::close(fd);
