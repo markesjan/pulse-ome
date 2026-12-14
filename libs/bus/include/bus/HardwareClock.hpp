@@ -87,10 +87,10 @@ private:
             const auto elapsedNs =
                 std::chrono::duration_cast<std::chrono::nanoseconds>(endTime - startTime).count();
 
-            sample = (endCycles > startCycles && elapsedNs > 0)
-                         ? static_cast<double>(elapsedNs) /
-                               static_cast<double>(endCycles - startCycles)
-                         : FALLBACK_NS_PER_CYCLE;
+            sample =
+                (endCycles > startCycles && elapsedNs > 0)
+                    ? static_cast<double>(elapsedNs) / static_cast<double>(endCycles - startCycles)
+                    : FALLBACK_NS_PER_CYCLE;
         }
 
         // Use the median sample to filter out OS scheduling jitter during startup

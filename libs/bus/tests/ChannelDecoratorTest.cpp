@@ -36,8 +36,8 @@ class MockTransportChannel : public ITransportChannel<T> {
 public:
     MOCK_METHOD(bool, tryPush, (const T& item), (noexcept, override));
     MOCK_METHOD(bool, push, (const T& item), (noexcept, override));
-    MOCK_METHOD(bool, tryPop, (T& item), (noexcept, override));
-    MOCK_METHOD(bool, pop, (T& item), (noexcept, override));
+    MOCK_METHOD(bool, tryPop, (T & item), (noexcept, override));
+    MOCK_METHOD(bool, pop, (T & item), (noexcept, override));
     MOCK_METHOD(void, close, (), (noexcept, override));
     MOCK_METHOD(bool, isClosed, (), (const, noexcept, override));
     MOCK_METHOD(std::size_t, size, (), (const, noexcept, override));
