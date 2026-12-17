@@ -1,0 +1,9 @@
+{
+    "source": "lobster",
+    "autoPlay": false,
+    "speed": 1.0,
+    "lockMemory": false,
+    "lobster": {
+        "inputFile": "data/LOBSTER/MSFT/MSFT_2012-06-21_message_lvl10.csv"
+    }
+}
