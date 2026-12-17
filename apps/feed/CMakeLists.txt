@@ -41,3 +41,15 @@ target_link_libraries(pulse_feed
         pulse::feed
         pulse_compiler_flags
 )
+
+file(GLOB FEED_TEST_SOURCES CONFIGURE_DEPENDS "tests/*.cpp")
+add_executable(feed_unit_tests ${FEED_TEST_SOURCES})
+target_link_libraries(feed_unit_tests
+        PRIVATE
+        gmock_main
+        pulse::feed
+        pulse_compiler_flags
+)
+
+include(GoogleTest)
+gtest_discover_tests(feed_unit_tests)
