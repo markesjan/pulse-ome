@@ -45,13 +45,79 @@ std::optional<std::uint64_t> parseScaledDecimal(std::string_view text,
     return static_cast<std::uint64_t>(rounded);
 }
 
-} // namespace
+void processSide(const nlohmann::json& doc,
+                 const char* fieldName,
+                 proto::Side side,
+                 proto::Timestamp timestamp,
+                 const BinanceConfig& cfg,
+                 proto::OrderId& nextOrderId,
+                 std::unordered_map<proto::Price, proto::OrderId>& activeSide,
+                 std::vector<proto::OrderMessage>& messages) {
+    const auto levelsIt = doc.find(fieldName);
+    if (levelsIt == doc.end() || !levelsIt->is_array())
+        return;
 
-std::size_t BinanceWsAdapter::LevelKeyHash::operator()(const LevelKey& key) const noexcept {
-    const std::size_t h1 = std::hash<proto::Price>{}(key.price);
-    const std::size_t h2 = std::hash<std::int8_t>{}(static_cast<std::int8_t>(key.side));
-    return h1 ^ (h2 + 0x9e3779b97f4a7c15ULL + (h1 << 6U) + (h1 >> 2U));
+    for (const auto& level : *levelsIt) {
+        if (!level.is_array() || level.size() < 2)
+            continue;
+        if (!level[0].is_string() || !level[1].is_string())
+            continue;
+
+        const auto priceOpt =
+            parseScaledDecimal(level[0].get_ref<const std::string&>(), cfg.priceScale);
+        const auto qtyOpt =
+            parseScaledDecimal(level[1].get_ref<const std::string&>(), cfg.qtyScale);
+        if (!priceOpt.has_value() || !qtyOpt.has_value())
+            continue;
+
+        if (*priceOpt == 0 || *qtyOpt > std::numeric_limits<proto::Quantity>::max())
+            continue;
+
+        const proto::Price price = *priceOpt;
+        const auto quantity = static_cast<proto::Quantity>(*qtyOpt);
+
+        if (quantity == 0) {
+            const auto existingIt = activeSide.find(price);
+            if (existingIt != activeSide.end()) {
+                messages.push_back(proto::OrderMessage{
+                    .timestamp = timestamp,
+                    .orderId = existingIt->second,
+                    .price = price,
+                    .quantity = 0,
+                    .action = proto::OrderAction::FullCancel,
+                    .side = side,
+                });
+                activeSide.erase(existingIt);
+            }
+            continue;
+        }
+
+        const proto::OrderId newId = nextOrderId++;
+        const auto [existingIt, inserted] = activeSide.try_emplace(price, newId);
+        if (!inserted) {
+            messages.push_back(proto::OrderMessage{
+                .timestamp = timestamp,
+                .orderId = existingIt->second,
+                .price = price,
+                .quantity = 0,
+                .action = proto::OrderAction::FullCancel,
+                .side = side,
+            });
+            existingIt->second = newId;
+        }
+
+        messages.push_back(proto::OrderMessage{
+            .timestamp = timestamp,
+            .orderId = newId,
+            .price = price,
+            .quantity = quantity,
+            .action = proto::OrderAction::New,
+            .side = side,
+        });
+    }
 }
+
+} // namespace
 
 BinanceWsAdapter::BinanceWsAdapter() : BinanceWsAdapter{BinanceConfig{}} {}
 
@@ -82,79 +148,14 @@ std::vector<proto::OrderMessage> BinanceWsAdapter::adapt(std::string_view rawJso
 
     const proto::Timestamp timestamp = static_cast<proto::Timestamp>(eventTimeMs) * 1'000'000ULL;
 
-    const auto processSide = [&](const char* fieldName, proto::Side side) {
-        const auto levelsIt = doc.find(fieldName);
-        if (levelsIt == doc.end() || !levelsIt->is_array())
-            return;
-
-        for (const auto& level : *levelsIt) {
-            if (!level.is_array() || level.size() < 2)
-                continue;
-            if (!level[0].is_string() || !level[1].is_string())
-                continue;
-
-            const auto priceOpt =
-                parseScaledDecimal(level[0].get_ref<const std::string&>(), cfg.priceScale);
-            const auto qtyOpt =
-                parseScaledDecimal(level[1].get_ref<const std::string&>(), cfg.qtyScale);
-            if (!priceOpt.has_value() || !qtyOpt.has_value())
-                continue;
-
-            if (*priceOpt == 0 || *qtyOpt > std::numeric_limits<proto::Quantity>::max())
-                continue;
-
-            const proto::Price price = *priceOpt;
-            const auto quantity = static_cast<proto::Quantity>(*qtyOpt);
-            const LevelKey key{side, price};
-
-            if (quantity == 0) {
-                const auto existingIt = activeOrders.find(key);
-                if (existingIt != activeOrders.end()) {
-                    messages.push_back(proto::OrderMessage{
-                        .timestamp = timestamp,
-                        .orderId = existingIt->second,
-                        .price = price,
-                        .quantity = 0,
-                        .action = proto::OrderAction::FullCancel,
-                        .side = side,
-                    });
-                    activeOrders.erase(existingIt);
-                }
-                continue;
-            }
-
-            const proto::OrderId newId = nextOrderId++;
-            const auto [existingIt, inserted] = activeOrders.try_emplace(key, newId);
-            if (!inserted) {
-                messages.push_back(proto::OrderMessage{
-                    .timestamp = timestamp,
-                    .orderId = existingIt->second,
-                    .price = price,
-                    .quantity = 0,
-                    .action = proto::OrderAction::FullCancel,
-                    .side = side,
-                });
-                existingIt->second = newId;
-            }
-
-            messages.push_back(proto::OrderMessage{
-                .timestamp = timestamp,
-                .orderId = newId,
-                .price = price,
-                .quantity = quantity,
-                .action = proto::OrderAction::New,
-                .side = side,
-            });
-        }
-    };
-
-    processSide("b", proto::Side::Buy);
-    processSide("a", proto::Side::Sell);
+    processSide(doc, "b", proto::Side::Buy, timestamp, cfg, nextOrderId, activeBids, messages);
+    processSide(doc, "a", proto::Side::Sell, timestamp, cfg, nextOrderId, activeAsks, messages);
     return messages;
 }
 
 void BinanceWsAdapter::reset() noexcept {
-    activeOrders.clear();
+    activeBids.clear();
+    activeAsks.clear();
     nextOrderId = 0;
 }
 

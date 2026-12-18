@@ -8,8 +8,6 @@
 
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 #include <string_view>
 #include <unordered_map>
 #include <vector>
@@ -29,19 +27,9 @@ public:
     void reset() noexcept;
 
 private:
-    struct LevelKey {
-        proto::Side side;
-        proto::Price price;
-
-        bool operator==(const LevelKey&) const = default;
-    };
-
-    struct LevelKeyHash {
-        std::size_t operator()(const LevelKey& key) const noexcept;
-    };
-
     BinanceConfig cfg;
-    std::unordered_map<LevelKey, proto::OrderId, LevelKeyHash> activeOrders;
+    std::unordered_map<proto::Price, proto::OrderId> activeBids;
+    std::unordered_map<proto::Price, proto::OrderId> activeAsks;
     proto::OrderId nextOrderId{0};
 };
 
