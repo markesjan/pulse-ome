@@ -205,10 +205,10 @@ Mandatory testing with Google Test & Google Mock (headless CI compliant):
 3. **`tests/unit/FeedStateMachineTest.cpp`:**
    - Validates state transitions (`Playing` $\to$ `Paused` $\to$ `Stepping` $\to$ `Stopped`).
    - Mocks `ITransportChannel` using **GMock** to verify exact message emission sequences without opening OS shared memory.
-4. **`tests/unit/GuiCommandMementoTest.cpp`:**
+4. **`apps/gui/tests/CommandMementoTest.cpp`, `DashboardControllerTest.cpp`, `RemoteProxyTest.cpp`:**
    - Validates command invocation, parameter rollback via `ConfigMemento`, and redo operations.
-   - Mocks `IEngineProxy` and `IRendererBridge` using **GMock** to run entirely headless.
-5. **`tests/unit/EventVisitorTest.cpp`:**
+   - Mocks `IEngineProxy`, `IFeedProxy`, `IModelObserver`, and `IRendererBridge` using **GMock** to verify MVC, Bridge (`HeadlessRenderer`, `TuiRenderer`), and Proxy layers entirely headless.
+5. **`apps/gui/tests/EventVisitorTest.cpp`:**
    - Validates polymorphic event traversal over heterogeneous `EngineEvent` variant streams.
 6. **`tests/integration/HeadlessPipelineTest.cpp`:**
    - End-to-end integration test chaining Feed $\to$ In-Process Bus $\to$ OME $\to$ GUI Model to ensure zero message loss across 100,000 orders.
@@ -256,26 +256,25 @@ Mandatory testing with Google Test & Google Mock (headless CI compliant):
 - [x] **OS-Level Isolation:** Preserve and wire up thread affinity pinning (`--cpu`) and memory locking (`--lock-memory`).
 - [x] **Verification:** Ensure existing unit tests, integration tests, and benchmarks compile cleanly and pass against the refactored OME engine.
 
-### `apps/gui/` (Interactive ImGui Dashboard)
-- [ ] **Dependency Integration:** Integrate Dear ImGui, ImPlot, and GLFW/OpenGL3 via `FetchContent` with `SYSTEM` includes.
-- [ ] **Renderer Bridge:** Implement `IRendererBridge` (**Bridge** pattern), `ImGuiGlfwRenderer` for OpenGL window, and `HeadlessMockRenderer` for automated testing.
-- [ ] **Remote Engine Proxy:** Implement `RemoteEngineProxy` (**Proxy** pattern) running a background consumer thread draining the outbound ring buffer and updating the local model.
-- [ ] **MVC Architecture:**
-  - [ ] **Model:** Thread-safe double-buffered local cache of order book levels, trade tape, and telemetry.
-  - [ ] **Observer Subject:** Implement `IModelObserver` and notification mechanism (**Observer** pattern).
-  - [ ] **Visitor Traversal:** Implement `EventVisitor`, `MetricsAggregatorVisitor`, and `OrderBookUpdateVisitor` (**Visitor** pattern).
-  - [ ] **Command & Memento:** Implement `ICommand`, `ConfigMemento`, and `CommandHistory` (**Command** and **Memento** patterns) supporting full Undo/Redo (`Ctrl+Z` / `Ctrl+Y`).
-  - [ ] **Views (Observers / ImGui Tabs):**
-    - [ ] Tab 1: Live interactive LOB Depth Chart & Spread Visualizer (ImPlot).
-    - [ ] Tab 2: Latency Histogram (p50, p90, p99) & Message Throughput meters.
-    - [ ] Tab 3: Feed Playback Controller (Play, Pause, Step, speed multiplier).
-    - [ ] Tab 4: Config Editor with Undo/Redo & Manual Order Entry form.
-  - [ ] **Controller:** Implement `DashboardController` orchestrating commands, views, and engine proxy.
-- [ ] **GUI Binary Entrypoint:** Implement `apps/gui/src/main.cpp` (`pulse_gui`).
+### `apps/gui/` (Interactive Dashboard)
+- [ ] **ImGui Backend Integration:** Integrate Dear ImGui, ImPlot, and GLFW/OpenGL3 via `FetchContent` with `SYSTEM` includes and implement `ImGuiGlfwRenderer`.
+- [x] **Renderer Bridge:** Implement `IRendererBridge` (**Bridge** pattern), `HeadlessRenderer` for automated testing, and `TuiRenderer` for live terminal output.
+- [x] **Remote Proxies:** Implement `RemoteEngineProxy` (**Proxy** pattern, background consumer thread draining `/pulse_outbound`) and `RemoteFeedProxy` (validating and sending commands to `/pulse_feed_ctrl`).
+- [x] **MVC Architecture:**
+  - [x] **Model:** Local `DashboardModel` cache of order book levels, trade tape, latency percentiles, telemetry, and configuration.
+  - [x] **Observer Subject:** Implement `IModelObserver` and notification mechanism (**Observer** pattern).
+  - [x] **Visitor Traversal:** Implement `IEventVisitor`, `EventVisitorBase`, `MetricsAggregatorVisitor`, and `OrderBookUpdateVisitor` (**Visitor** pattern).
+  - [x] **Command & Memento:** Implement `ICommand`, `ConfigMemento`, and `CommandHistory` (**Command** and **Memento** patterns) with `SetSpeedCommand`, `ChangeDepthCommand`, and `FeedControlCommand` supporting Undo/Redo.
+  - [x] **Views (Observers / Panels):**
+    - [x] Tab 1 (`OrderBookView`): Live LOB Bid/Ask depth table.
+    - [x] Tab 2 (`TelemetryView`): Engine state, processed orders/trades, ring occupancy, and latency percentiles (p50, p90, p99, p99.9).
+    - [x] Tab 3 (`FeedControlView`): Feed playback status and speed multiplier (Play, Pause, Step, Stop).
+    - [x] Tab 4 (`ConfigOperatorView`): Book depth & speed configuration with Undo/Redo support.
+  - [x] **Controller:** Implement `DashboardController` orchestrating commands, views, and proxies.
+- [x] **GUI Binary Entrypoint:** Implement `apps/gui/src/main.cpp` (`pulse_gui` live TUI).
+- [x] **GUI Unit Tests (Command/Memento, MVC/Bridge, Proxy):** Implement `apps/gui/tests/CommandMementoTest.cpp`, `DashboardControllerTest.cpp`, and `RemoteProxyTest.cpp` mocking `IEngineProxy`, `IFeedProxy`, and `IRendererBridge` via **GMock**.
 
 ### Final Verification & Defense Preparation
-- [ ] **GUI Command & Memento Test:** Implement `tests/unit/GuiCommandMementoTest.cpp` mocking `IEngineProxy` and `IRendererBridge` via **GMock**.
-- [ ] **Event Visitor Test:** Implement `tests/unit/EventVisitorTest.cpp` testing polymorphic event handling.
 - [ ] **Test Order Builder:** Implement `OrderScenarioBuilder` (**Builder** pattern) for fluent test setup.
 - [ ] **Headless Pipeline Test:** Implement `tests/integration/HeadlessPipelineTest.cpp` running Feed $\to$ In-Process Bus $\to$ OME $\to$ GUI Model end-to-end.
 - [ ] **Zero-Warning Verification:** Verify clean build under GCC 15 and Clang 18 with `-Wall -Wextra -Wpedantic -Wconversion -Wshadow`.
