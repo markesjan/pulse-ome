@@ -7,7 +7,7 @@
  */
 
 #include <benchmark/benchmark.h>
-#include "MatchingEngine.hpp"
+#include <ome/MatchingEngine.hpp>
 
 constexpr int64_t BATCH_SIZE = 10'000;
 
@@ -15,14 +15,14 @@ static void BM_MatchingEngineMatchSingle(benchmark::State& state) {
     const int64_t n = state.range(0);
 
     auto setupEngine = [n] {
-        auto matchingEngine = std::make_unique<engine::MatchingEngine>(
+        auto matchingEngine = std::make_unique<pulse::ome::MatchingEngine>(
             static_cast<std::size_t>(n + 2 * BATCH_SIZE + 1000), 20'000);
-        std::vector<engine::Trade> dummyTrades;
+        std::vector<pulse::ome::Trade> dummyTrades;
         dummyTrades.reserve(static_cast<std::size_t>(n + BATCH_SIZE));
 
         for (int64_t i = 0; i < n + BATCH_SIZE; ++i) {
-            matchingEngine->processOrder({1'000'000'000, static_cast<engine::OrderId>(i), 10000, 10,
-                                          engine::EventType::New, engine::Side::Sell},
+            matchingEngine->processOrder({1'000'000'000, static_cast<pulse::ome::OrderId>(i), 10000,
+                                          10, pulse::ome::EventType::New, pulse::ome::Side::Sell},
                                          dummyTrades);
         }
 
@@ -30,15 +30,16 @@ static void BM_MatchingEngineMatchSingle(benchmark::State& state) {
     };
 
     auto matchingEngine = setupEngine();
-    std::vector<engine::Trade> trades;
+    std::vector<pulse::ome::Trade> trades;
     trades.reserve(BATCH_SIZE);
     int64_t nextId = n + BATCH_SIZE;
 
     while (state.KeepRunningBatch(BATCH_SIZE)) {
         for (int64_t i = 0; i < BATCH_SIZE; ++i) {
-            matchingEngine->processOrder({1'000'000'000, static_cast<engine::OrderId>(nextId++),
-                                          10000, 10, engine::EventType::New, engine::Side::Buy},
-                                         trades);
+            matchingEngine->processOrder(
+                {1'000'000'000, static_cast<pulse::ome::OrderId>(nextId++), 10000, 10,
+                 pulse::ome::EventType::New, pulse::ome::Side::Buy},
+                trades);
         }
 
         state.PauseTiming();
@@ -65,21 +66,22 @@ static void BM_MatchingEngineMatchSweep(benchmark::State& state) {
     const int64_t n = state.range(0);
 
     const int64_t totalResting = n * SWEEP_BATCH_SIZE;
-    const engine::Price maxGeneratedPrice = static_cast<engine::Price>(10000 + totalResting);
-    const engine::Price sweepPriceLimit = maxGeneratedPrice + 100;
+    const pulse::ome::Price maxGeneratedPrice =
+        static_cast<pulse::ome::Price>(10000 + totalResting);
+    const pulse::ome::Price sweepPriceLimit = maxGeneratedPrice + 100;
 
     auto setupEngine = [totalResting, maxGeneratedPrice] {
         std::size_t maxOrders = static_cast<std::size_t>(totalResting + SWEEP_BATCH_SIZE + 1000);
-        engine::Price maxPrice = maxGeneratedPrice + 500;
+        pulse::ome::Price maxPrice = maxGeneratedPrice + 500;
 
-        auto matchingEngine = std::make_unique<engine::MatchingEngine>(maxOrders, maxPrice);
-        std::vector<engine::Trade> dummyTrades;
+        auto matchingEngine = std::make_unique<pulse::ome::MatchingEngine>(maxOrders, maxPrice);
+        std::vector<pulse::ome::Trade> dummyTrades;
         dummyTrades.reserve(static_cast<std::size_t>(totalResting));
 
         for (int64_t i = 0; i < totalResting; ++i) {
-            matchingEngine->processOrder({1'000'000'000, static_cast<engine::OrderId>(i),
-                                          static_cast<engine::Price>(10000 + i), 10,
-                                          engine::EventType::New, engine::Side::Sell},
+            matchingEngine->processOrder({1'000'000'000, static_cast<pulse::ome::OrderId>(i),
+                                          static_cast<pulse::ome::Price>(10000 + i), 10,
+                                          pulse::ome::EventType::New, pulse::ome::Side::Sell},
                                          dummyTrades);
         }
 
@@ -87,15 +89,16 @@ static void BM_MatchingEngineMatchSweep(benchmark::State& state) {
     };
 
     auto matchingEngine = setupEngine();
-    std::vector<engine::Trade> trades;
+    std::vector<pulse::ome::Trade> trades;
     trades.reserve(static_cast<std::size_t>(n * SWEEP_BATCH_SIZE));
     int64_t nextId = n * SWEEP_BATCH_SIZE;
 
     while (state.KeepRunningBatch(SWEEP_BATCH_SIZE)) {
         for (int64_t i = 0; i < SWEEP_BATCH_SIZE; ++i) {
             matchingEngine->processOrder(
-                {1'000'000'000, static_cast<engine::OrderId>(nextId++), sweepPriceLimit,
-                 static_cast<engine::Quantity>(n * 10), engine::EventType::New, engine::Side::Buy},
+                {1'000'000'000, static_cast<pulse::ome::OrderId>(nextId++), sweepPriceLimit,
+                 static_cast<pulse::ome::Quantity>(n * 10), pulse::ome::EventType::New,
+                 pulse::ome::Side::Buy},
                 trades);
         }
 

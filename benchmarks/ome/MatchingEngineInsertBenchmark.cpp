@@ -7,7 +7,7 @@
  */
 
 #include <benchmark/benchmark.h>
-#include "MatchingEngine.hpp"
+#include <ome/MatchingEngine.hpp>
 
 constexpr int64_t BATCH_SIZE = 10'000;
 
@@ -15,29 +15,30 @@ static void BM_MatchingEngineInsertSamePrice(benchmark::State& state) {
     const int64_t n = state.range(0);
 
     auto setupEngine = [n] {
-        auto matchingEngine = std::make_unique<engine::MatchingEngine>(
+        auto matchingEngine = std::make_unique<pulse::ome::MatchingEngine>(
             static_cast<std::size_t>(n + BATCH_SIZE + 1000), 20'000);
-        std::vector<engine::Trade> dummyTrades;
+        std::vector<pulse::ome::Trade> dummyTrades;
         dummyTrades.reserve(static_cast<std::size_t>(n + BATCH_SIZE));
 
         for (int64_t i = 0; i < n; ++i) {
-            matchingEngine->processOrder({1'000'000'000, static_cast<engine::OrderId>(i), 10000,
-                                          100, engine::EventType::New, engine::Side::Buy},
+            matchingEngine->processOrder({1'000'000'000, static_cast<pulse::ome::OrderId>(i), 10000,
+                                          100, pulse::ome::EventType::New, pulse::ome::Side::Buy},
                                          dummyTrades);
         }
         return matchingEngine;
     };
 
     auto matchingEngine = setupEngine();
-    std::vector<engine::Trade> trades;
+    std::vector<pulse::ome::Trade> trades;
     trades.reserve(BATCH_SIZE);
     int64_t nextId = n;
 
     while (state.KeepRunningBatch(BATCH_SIZE)) {
         for (int64_t i = 0; i < BATCH_SIZE; ++i) {
-            matchingEngine->processOrder({1'000'000'000, static_cast<engine::OrderId>(nextId++),
-                                          10000, 100, engine::EventType::New, engine::Side::Buy},
-                                         trades);
+            matchingEngine->processOrder(
+                {1'000'000'000, static_cast<pulse::ome::OrderId>(nextId++), 10000, 100,
+                 pulse::ome::EventType::New, pulse::ome::Side::Buy},
+                trades);
         }
 
         state.PauseTiming();
@@ -61,15 +62,15 @@ static void BM_MatchingEngineInsertNewPrice(benchmark::State& state) {
     const int64_t n = state.range(0);
 
     auto setupEngine = [n] {
-        auto matchingEngine = std::make_unique<engine::MatchingEngine>(
+        auto matchingEngine = std::make_unique<pulse::ome::MatchingEngine>(
             static_cast<std::size_t>(n + BATCH_SIZE + 1000), 2'500'000);
-        std::vector<engine::Trade> dummyTrades;
+        std::vector<pulse::ome::Trade> dummyTrades;
         dummyTrades.reserve(static_cast<std::size_t>(n + BATCH_SIZE));
 
         for (int64_t i = 0; i < n; ++i) {
-            matchingEngine->processOrder({1'000'000'000, static_cast<engine::OrderId>(i),
-                                          static_cast<engine::Price>(10000 + i), 100,
-                                          engine::EventType::New, engine::Side::Buy},
+            matchingEngine->processOrder({1'000'000'000, static_cast<pulse::ome::OrderId>(i),
+                                          static_cast<pulse::ome::Price>(10000 + i), 100,
+                                          pulse::ome::EventType::New, pulse::ome::Side::Buy},
                                          dummyTrades);
         }
 
@@ -77,16 +78,16 @@ static void BM_MatchingEngineInsertNewPrice(benchmark::State& state) {
     };
 
     auto matchingEngine = setupEngine();
-    std::vector<engine::Trade> trades;
+    std::vector<pulse::ome::Trade> trades;
     trades.reserve(BATCH_SIZE);
     int64_t nextId = n;
-    engine::Price nextPrice = 2'000'000;
+    pulse::ome::Price nextPrice = 2'000'000;
 
     while (state.KeepRunningBatch(BATCH_SIZE)) {
         for (int64_t i = 0; i < BATCH_SIZE; ++i) {
             matchingEngine->processOrder(
-                {1'000'000'000, static_cast<engine::OrderId>(nextId++), nextPrice++, 100,
-                 engine::EventType::New, engine::Side::Buy},
+                {1'000'000'000, static_cast<pulse::ome::OrderId>(nextId++), nextPrice++, 100,
+                 pulse::ome::EventType::New, pulse::ome::Side::Buy},
                 trades);
         }
 
