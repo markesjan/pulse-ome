@@ -6,9 +6,9 @@
  * @brief Implementation of the PriceBitset class.
  */
 
-#include "PriceBitset.hpp"
+#include <ome/PriceBitset.hpp>
 
-namespace engine {
+namespace pulse::ome {
 
 PriceBitset::PriceBitset(Price maxPrice) {
     l0.assign((maxPrice >> 6) + 1, 0);
@@ -148,4 +148,4 @@ Price PriceBitset::findNextBid(Price startPrice) const {
     return UINT64_MAX;
 }
 
-} // namespace engine
+} // namespace pulse::ome

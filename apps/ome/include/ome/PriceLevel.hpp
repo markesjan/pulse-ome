@@ -8,13 +8,13 @@
 
 #pragma once
 
-#include "Types.hpp"
+#include <ome/Types.hpp>
 
-namespace engine {
+namespace pulse::ome {
 
 struct PriceLevel {
     OrderIndex headIdx = INVALID_INDEX;
     OrderIndex tailIdx = INVALID_INDEX;
 };
 
-} // namespace engine
+} // namespace pulse::ome

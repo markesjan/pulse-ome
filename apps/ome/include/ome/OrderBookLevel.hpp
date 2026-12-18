@@ -8,9 +8,9 @@
 
 #pragma once
 
-#include "Types.hpp"
+#include <ome/Types.hpp>
 
-namespace engine {
+namespace pulse::ome {
 
 struct OrderBookLevel {
     Price askPrice{0};
@@ -19,4 +19,4 @@ struct OrderBookLevel {
     Quantity bidQty{0};
 };
 
-} // namespace engine
+} // namespace pulse::ome

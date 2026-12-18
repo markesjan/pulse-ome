@@ -10,9 +10,9 @@
 
 #include <vector>
 
-#include "Types.hpp"
+#include <ome/Types.hpp>
 
-namespace engine {
+namespace pulse::ome {
 
 class PriceBitset {
 public:
@@ -30,4 +30,4 @@ private:
     std::vector<BitBlock> l3; // 1b = 262 144 prices
 };
 
-} // namespace engine
+} // namespace pulse::ome

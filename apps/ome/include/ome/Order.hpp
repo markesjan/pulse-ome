@@ -10,9 +10,9 @@
 
 #include <proto/Messages.hpp>
 
-#include "Types.hpp"
+#include <ome/Types.hpp>
 
-namespace engine {
+namespace pulse::ome {
 
 using OrderMessage = pulse::proto::OrderMessage;
 
@@ -26,4 +26,4 @@ struct alignas(32) Order {
 
 static_assert(sizeof(Order) == 32, "Order struct not aligned with cache line!");
 
-} // namespace engine
+} // namespace pulse::ome

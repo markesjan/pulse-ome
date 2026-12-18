@@ -8,24 +8,31 @@
 
 #pragma once
 
+#include <cstddef>
+#include <optional>
 #include <unordered_map>
 #include <vector>
 
-#include "Types.hpp"
+#include <ome/Types.hpp>
 
-namespace engine {
+namespace pulse::ome {
 
 class OrderIdMapper {
 public:
     explicit OrderIdMapper(std::size_t maxOrders);
 
     OrderId toInternal(OrderId externalId);
+    std::optional<OrderId> findInternal(OrderId externalId) const noexcept;
     OrderId toExternal(OrderId internalId) const;
 
+    std::size_t size() const noexcept;
+    std::size_t capacity() const noexcept;
+
 private:
-    OrderId nextInternalId;
+    std::size_t maxCapacity;
+    OrderId nextInternalId{0};
     std::unordered_map<OrderId, OrderId> externalToInternalId;
     std::vector<OrderId> internalToExternalId;
 };
 
-} // namespace engine
+} // namespace pulse::ome

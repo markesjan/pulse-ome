@@ -13,7 +13,7 @@
 
 #include <proto/Types.hpp>
 
-namespace engine {
+namespace pulse::ome {
 
 using Timestamp = pulse::proto::Timestamp;
 using OrderId = pulse::proto::OrderId;
@@ -29,4 +29,4 @@ using BitBlock = uint64_t;
 constexpr OrderIndex INVALID_INDEX = std::numeric_limits<OrderIndex>::max();
 constexpr Price INVALID_PRICE = std::numeric_limits<Price>::max();
 
-} // namespace engine
+} // namespace pulse::ome

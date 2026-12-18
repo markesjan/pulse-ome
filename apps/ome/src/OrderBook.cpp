@@ -6,12 +6,12 @@
  * @brief Implementation of the OrderBook class.
  */
 
-#include "OrderBook.hpp"
+#include <ome/OrderBook.hpp>
 
 #include <algorithm>
 #include <stdexcept>
 
-namespace engine {
+namespace pulse::ome {
 
 OrderBook::OrderBook(std::size_t maxOrders, Price maxPrice) : bidBits(maxPrice), askBits(maxPrice) {
     ordersPool.reserve(maxOrders);
@@ -239,4 +239,4 @@ void OrderBook::freeOrder(OrderIndex index) {
     firstFreeIdx = index;
 }
 
-} // namespace engine
+} // namespace pulse::ome
