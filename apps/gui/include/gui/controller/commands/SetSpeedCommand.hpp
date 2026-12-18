@@ -3,7 +3,7 @@
  * Copyright (c) 2026 Jan Markes
  *
  * @file  SetSpeedCommand.hpp
- * @brief Undoable Command updating playback speed multiplier via Memento and IEngineService.
+ * @brief Undoable Command updating playback speed multiplier via Memento and IFeedProxy.
  */
 
 #pragma once
@@ -11,8 +11,8 @@
 #include <optional>
 #include <string_view>
 
-#include <gui/IEngineService.hpp>
 #include <gui/controller/ICommand.hpp>
+#include <gui/ipc/IFeedProxy.hpp>
 #include <gui/model/ConfigMemento.hpp>
 #include <gui/model/DashboardModel.hpp>
 
@@ -20,7 +20,7 @@ namespace pulse::gui {
 
 class SetSpeedCommand final : public ICommand {
 public:
-    SetSpeedCommand(DashboardModel& targetModel, IEngineService& engineService, double speed);
+    SetSpeedCommand(DashboardModel& targetModel, IFeedProxy& feedProxy, double speed);
 
     bool execute() override;
     bool undo() override;
@@ -29,7 +29,7 @@ public:
 
 private:
     DashboardModel& model;
-    IEngineService& service;
+    IFeedProxy& feed;
     double newSpeed;
     std::optional<ConfigMemento> prevMemento;
 };

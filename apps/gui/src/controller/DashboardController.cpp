@@ -18,11 +18,16 @@
 
 namespace pulse::gui {
 
-DashboardController::DashboardController(UPtrEngineService engineService,
+DashboardController::DashboardController(UPtrEngineProxy engineProxy,
+                                         UPtrFeedProxy feedProxy,
                                          UPtrRendererBridge rendererBridge)
-    : service{std::move(engineService)}, bridge{std::move(rendererBridge)} {
-    if (!service)
-        throw std::invalid_argument("Engine service must not be null");
+    : engine{std::move(engineProxy)},
+      feed{std::move(feedProxy)},
+      bridge{std::move(rendererBridge)} {
+    if (!engine)
+        throw std::invalid_argument("Engine proxy must not be null");
+    if (!feed)
+        throw std::invalid_argument("Feed proxy must not be null");
     if (!bridge)
         throw std::invalid_argument("Renderer bridge must not be null");
 
@@ -41,7 +46,7 @@ DashboardController::DashboardController(UPtrEngineService engineService,
 }
 
 void DashboardController::update() {
-    service->drainEvents(eventBatch);
+    engine->drainEvents(eventBatch);
     if (eventBatch.empty())
         return;
 
@@ -91,6 +96,14 @@ const DashboardModel& DashboardController::model() const noexcept {
 
 CommandHistory& DashboardController::history() noexcept {
     return cmdHistory;
+}
+
+IEngineProxy& DashboardController::engineProxy() noexcept {
+    return *engine;
+}
+
+IFeedProxy& DashboardController::feedProxy() noexcept {
+    return *feed;
 }
 
 IRendererBridge& DashboardController::renderer() noexcept {

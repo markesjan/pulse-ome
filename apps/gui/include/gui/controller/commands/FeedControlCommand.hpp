@@ -3,22 +3,22 @@
  * Copyright (c) 2026 Jan Markes
  *
  * @file  FeedControlCommand.hpp
- * @brief Non-undoable Command dispatching feed playback actions to IEngineService.
+ * @brief Non-undoable Command dispatching feed playback actions to IFeedProxy.
  */
 
 #pragma once
 
 #include <string_view>
 
-#include <gui/IEngineService.hpp>
 #include <gui/controller/ICommand.hpp>
+#include <gui/ipc/IFeedProxy.hpp>
 #include <proto/Commands.hpp>
 
 namespace pulse::gui {
 
 class FeedControlCommand final : public ICommand {
 public:
-    FeedControlCommand(IEngineService& engineService, proto::FeedAction action) noexcept;
+    FeedControlCommand(IFeedProxy& feedProxy, proto::FeedAction action) noexcept;
 
     bool execute() override;
     bool undo() override;
@@ -26,7 +26,7 @@ public:
     std::string_view name() const noexcept override;
 
 private:
-    IEngineService& service;
+    IFeedProxy& feed;
     proto::FeedAction feedAction;
 };
 

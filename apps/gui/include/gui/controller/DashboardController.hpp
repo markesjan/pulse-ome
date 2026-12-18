@@ -10,8 +10,9 @@
 
 #include <vector>
 
-#include <gui/IEngineService.hpp>
 #include <gui/controller/CommandHistory.hpp>
+#include <gui/ipc/IEngineProxy.hpp>
+#include <gui/ipc/IFeedProxy.hpp>
 #include <gui/model/DashboardModel.hpp>
 #include <gui/model/IEventVisitor.hpp>
 #include <gui/view/IRendererBridge.hpp>
@@ -22,7 +23,9 @@ namespace pulse::gui {
 
 class DashboardController {
 public:
-    DashboardController(UPtrEngineService engineService, UPtrRendererBridge rendererBridge);
+    DashboardController(UPtrEngineProxy engineProxy,
+                        UPtrFeedProxy feedProxy,
+                        UPtrRendererBridge rendererBridge);
 
     DashboardController(const DashboardController&) = delete;
     DashboardController& operator=(const DashboardController&) = delete;
@@ -41,10 +44,13 @@ public:
     DashboardModel& model() noexcept;
     const DashboardModel& model() const noexcept;
     CommandHistory& history() noexcept;
+    IEngineProxy& engineProxy() noexcept;
+    IFeedProxy& feedProxy() noexcept;
     IRendererBridge& renderer() noexcept;
 
 private:
-    UPtrEngineService service;
+    UPtrEngineProxy engine;
+    UPtrFeedProxy feed;
     UPtrRendererBridge bridge;
     DashboardModel dashboardModel;
     CommandHistory cmdHistory;

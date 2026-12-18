@@ -15,10 +15,8 @@
 
 namespace pulse::gui {
 
-SetSpeedCommand::SetSpeedCommand(DashboardModel& targetModel,
-                                 IEngineService& engineService,
-                                 double speed)
-    : model{targetModel}, service{engineService}, newSpeed{speed} {
+SetSpeedCommand::SetSpeedCommand(DashboardModel& targetModel, IFeedProxy& feedProxy, double speed)
+    : model{targetModel}, feed{feedProxy}, newSpeed{speed} {
     if (!std::isfinite(newSpeed) || newSpeed < 0.0)
         throw std::invalid_argument("Speed multiplier must be finite and >= 0");
 }
@@ -32,7 +30,7 @@ bool SetSpeedCommand::execute() {
         .action = proto::FeedAction::SetSpeed,
         .speedMultiplier = newSpeed,
     };
-    if (!service.sendFeedCommand(cmd))
+    if (!feed.sendCommand(cmd))
         return false;
 
     model.setConfig(updated);
@@ -50,7 +48,7 @@ bool SetSpeedCommand::undo() {
         .action = proto::FeedAction::SetSpeed,
         .speedMultiplier = model.config().speedMultiplier,
     };
-    if (!service.sendFeedCommand(cmd)) {
+    if (!feed.sendCommand(cmd)) {
         model.restoreMemento(currentMemento);
         return false;
     }

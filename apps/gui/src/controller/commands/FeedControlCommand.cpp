@@ -10,12 +10,11 @@
 
 namespace pulse::gui {
 
-FeedControlCommand::FeedControlCommand(IEngineService& engineService,
-                                       proto::FeedAction action) noexcept
-    : service{engineService}, feedAction{action} {}
+FeedControlCommand::FeedControlCommand(IFeedProxy& feedProxy, proto::FeedAction action) noexcept
+    : feed{feedProxy}, feedAction{action} {}
 
 bool FeedControlCommand::execute() {
-    return service.sendFeedCommand(proto::FeedCommand{.action = feedAction});
+    return feed.sendCommand(proto::FeedCommand{.action = feedAction});
 }
 
 bool FeedControlCommand::undo() {
