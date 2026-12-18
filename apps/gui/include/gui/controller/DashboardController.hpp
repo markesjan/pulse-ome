@@ -1,0 +1,56 @@
+/**
+ * SPDX-License-Identifier: Apache-2.0
+ * Copyright (c) 2026 Jan Markes
+ *
+ * @file  DashboardController.hpp
+ * @brief Definition of DashboardController (MVC Controller orchestrating Proxy, Model, and Views).
+ */
+
+#pragma once
+
+#include <vector>
+
+#include <gui/IEngineService.hpp>
+#include <gui/controller/CommandHistory.hpp>
+#include <gui/model/DashboardModel.hpp>
+#include <gui/model/IEventVisitor.hpp>
+#include <gui/view/IRendererBridge.hpp>
+#include <gui/view/IView.hpp>
+#include <proto/Events.hpp>
+
+namespace pulse::gui {
+
+class DashboardController {
+public:
+    DashboardController(UPtrEngineService engineService, UPtrRendererBridge rendererBridge);
+
+    DashboardController(const DashboardController&) = delete;
+    DashboardController& operator=(const DashboardController&) = delete;
+    DashboardController(DashboardController&&) = delete;
+    DashboardController& operator=(DashboardController&&) = delete;
+
+    void update();
+    void renderFrame();
+    void stepFrame();
+    void run();
+
+    bool executeCommand(UPtrCommand command);
+    bool undo();
+    bool redo();
+
+    DashboardModel& model() noexcept;
+    const DashboardModel& model() const noexcept;
+    CommandHistory& history() noexcept;
+    IRendererBridge& renderer() noexcept;
+
+private:
+    UPtrEngineService service;
+    UPtrRendererBridge bridge;
+    DashboardModel dashboardModel;
+    CommandHistory cmdHistory;
+    std::vector<UPtrEventVisitor> visitors;
+    std::vector<proto::EngineEvent> eventBatch;
+    std::vector<UPtrView> views;
+};
+
+} // namespace pulse::gui
