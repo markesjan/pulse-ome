@@ -14,7 +14,10 @@
 
 #include <gui/model/events/MetricsAggregatorVisitor.hpp>
 #include <gui/model/events/OrderBookUpdateVisitor.hpp>
-#include <gui/view/DashboardViews.hpp>
+#include <gui/view/panels/ConfigOperatorView.hpp>
+#include <gui/view/panels/FeedControlView.hpp>
+#include <gui/view/panels/OrderBookView.hpp>
+#include <gui/view/panels/TelemetryView.hpp>
 
 namespace pulse::gui {
 
