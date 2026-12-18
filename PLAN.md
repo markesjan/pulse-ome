@@ -250,11 +250,11 @@ Mandatory testing with Google Test & Google Mock (headless CI compliant):
 - [x] **Feed Unit Tests with GMock:** Implement `tests/unit/FeedStateMachineTest.cpp` mocking `ITransportChannel` via **GMock**.
 
 ### `apps/ome/` (Matching Engine Service)
-- [ ] **Engine Isolation:** Isolate core matching engine inside `apps/ome/`, stripping out batch I/O and CSV dependencies.
-- [ ] **SHM Master Integration:** Implement initialization and cleanup of `/pulse_inbound` and `/pulse_outbound` segments in `pulse_ome`.
-- [ ] **Continuous Event Loop:** Implement continuous zero-allocation matching loop in `apps/ome/` consuming `OrderMessage` from inbound ring and dispatching `EngineEvent` to outbound ring.
-- [ ] **OS-Level Isolation:** Preserve and wire up thread affinity pinning (`--cpu`) and memory locking (`--lock-memory`).
-- [ ] **Verification:** Ensure existing unit tests, integration tests, and benchmarks compile cleanly and pass against the refactored OME engine.
+- [x] **Engine Isolation:** Isolate core matching engine inside `apps/ome/`, stripping out batch I/O and CSV dependencies.
+- [x] **SHM Master Integration:** Implement initialization and cleanup of `/pulse_inbound` and `/pulse_outbound` segments in `pulse_ome`.
+- [x] **Continuous Event Loop:** Implement continuous zero-allocation matching loop in `apps/ome/` consuming `OrderMessage` from inbound ring and dispatching `EngineEvent` to outbound ring.
+- [x] **OS-Level Isolation:** Preserve and wire up thread affinity pinning (`--cpu`) and memory locking (`--lock-memory`).
+- [x] **Verification:** Ensure existing unit tests, integration tests, and benchmarks compile cleanly and pass against the refactored OME engine.
 
 ### `apps/gui/` (Interactive ImGui Dashboard)
 - [ ] **Dependency Integration:** Integrate Dear ImGui, ImPlot, and GLFW/OpenGL3 via `FetchContent` with `SYSTEM` includes.

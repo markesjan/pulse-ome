@@ -1,4 +1,5 @@
 add_library(pulse_ome_lib
+        src/EngineConfigLoader.cpp
         src/EngineService.cpp
         src/MatchingEngine.cpp
         src/OrderBook.cpp
@@ -18,6 +19,7 @@ target_link_libraries(pulse_ome_lib
         pulse::bus
         pulse::proto
         PRIVATE
+        nlohmann_json::nlohmann_json
         pulse_compiler_flags
 )
 

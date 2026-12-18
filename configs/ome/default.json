@@ -1,0 +1,9 @@
+{
+    "maxOrders": 10000000,
+    "maxPrice": 100000000,
+    "bookDepth": 10,
+    "statusIntervalMs": 100,
+    "cpuCore": -1,
+    "lockMemory": false,
+    "publishLatency": true
+}
