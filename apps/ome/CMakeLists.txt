@@ -1,4 +1,5 @@
 add_library(pulse_ome_lib
+        src/EngineService.cpp
         src/MatchingEngine.cpp
         src/OrderBook.cpp
         src/OrderIdMapper.cpp
