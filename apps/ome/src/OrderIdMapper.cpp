@@ -12,23 +12,31 @@
 
 namespace pulse::ome {
 
-OrderIdMapper::OrderIdMapper(std::size_t maxOrders) : nextInternalId(0) {
+OrderIdMapper::OrderIdMapper(std::size_t maxOrders) : maxCapacity{maxOrders} {
     externalToInternalId.reserve(maxOrders);
     internalToExternalId.reserve(maxOrders);
 }
 
 OrderId OrderIdMapper::toInternal(OrderId externalId) {
-    auto it = externalToInternalId.find(externalId);
+    const auto it = externalToInternalId.find(externalId);
     if (it != externalToInternalId.end())
         return it->second;
 
-    OrderId newInternalId = ++nextInternalId;
-    externalToInternalId.emplace(externalId, newInternalId);
+    if (nextInternalId >= maxCapacity)
+        throw std::overflow_error("OrderIdMapper capacity exceeded");
 
-    if (newInternalId >= internalToExternalId.size())
-        internalToExternalId.push_back(externalId);
+    const OrderId newInternalId = nextInternalId++;
+    externalToInternalId.emplace(externalId, newInternalId);
+    internalToExternalId.push_back(externalId);
 
     return newInternalId;
+}
+
+std::optional<OrderId> OrderIdMapper::findInternal(OrderId externalId) const noexcept {
+    const auto it = externalToInternalId.find(externalId);
+    if (it != externalToInternalId.end())
+        return it->second;
+    return std::nullopt;
 }
 
 OrderId OrderIdMapper::toExternal(OrderId internalId) const {
@@ -36,6 +44,14 @@ OrderId OrderIdMapper::toExternal(OrderId internalId) const {
         return internalToExternalId[internalId];
 
     throw std::out_of_range("Unknown internal order ID");
+}
+
+std::size_t OrderIdMapper::size() const noexcept {
+    return internalToExternalId.size();
+}
+
+std::size_t OrderIdMapper::capacity() const noexcept {
+    return maxCapacity;
 }
 
 } // namespace pulse::ome
