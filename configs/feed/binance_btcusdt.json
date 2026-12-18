@@ -1,0 +1,11 @@
+{
+    "source": "binance",
+    "autoPlay": false,
+    "speed": 0.0,
+    "lockMemory": false,
+    "binance": {
+        "url": "wss://stream.binance.com:9443/ws/btcusdt@depth@100ms",
+        "priceScale": 100,
+        "qtyScale": 1000
+    }
+}

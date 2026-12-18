@@ -241,13 +241,13 @@ Mandatory testing with Google Test & Google Mock (headless CI compliant):
 - [x] **Unit Tests for Bus:** Multi-threaded stress tests verifying lock-free concurrency and zero message loss.
 
 ### `apps/feed/` (Market Feed Ingestion Service)
-- [ ] **Component Migration:** Move `OrderGenerator` and `LobsterOrderLoader` from core engine into `apps/feed/`.
-- [ ] **Ingestion Strategy:** Define `IngestionStrategy` interface and implement `LobsterReplayStrategy` and `SyntheticGeneratorStrategy` (**Strategy** pattern).
-- [ ] **Binance Live Adapter:** Implement `BinanceWsAdapter` (**Adapter** pattern) and `BinanceLiveStrategy` for live WebSocket market data streaming.
-- [ ] **Playback State Machine:** Implement `PlaybackState` finite state machine (**State** pattern: `StoppedState`, `PlayingState`, `PausedState`, `SteppingState`).
-- [ ] **Feed Controller:** Implement `FeedController` coordinating strategies, playback states, control ring polling, and the outbound SPSC channel.
-- [ ] **Feed Binary Entrypoint:** Implement `apps/feed/src/main.cpp` (`pulse_feed`) with CLI argument parsing.
-- [ ] **Feed Unit Tests with GMock:** Implement `tests/unit/FeedStateMachineTest.cpp` mocking `ITransportChannel` via **GMock**.
+- [x] **Component Migration:** Move `OrderGenerator` and `LobsterOrderLoader` from core engine into `apps/feed/`.
+- [x] **Ingestion Strategy:** Define `IngestionStrategy` interface and implement `LobsterReplayStrategy` and `SyntheticGeneratorStrategy` (**Strategy** pattern).
+- [x] **Binance Live Adapter:** Implement `BinanceWsAdapter` (**Adapter** pattern) and `BinanceLiveStrategy` for live WebSocket market data streaming.
+- [x] **Playback State Machine:** Implement `PlaybackState` finite state machine (**State** pattern: `StoppedState`, `PlayingState`, `PausedState`, `SteppingState`).
+- [x] **Feed Controller:** Implement `FeedController` coordinating strategies, playback states, control ring polling, and the outbound SPSC channel.
+- [x] **Feed Binary Entrypoint:** Implement `apps/feed/src/main.cpp` (`pulse_feed`) with CLI argument parsing.
+- [x] **Feed Unit Tests with GMock:** Implement `tests/unit/FeedStateMachineTest.cpp` mocking `ITransportChannel` via **GMock**.
 
 ### `apps/ome/` (Matching Engine Service)
 - [ ] **Engine Isolation:** Isolate core matching engine inside `apps/ome/`, stripping out batch I/O and CSV dependencies.
@@ -280,3 +280,4 @@ Mandatory testing with Google Test & Google Mock (headless CI compliant):
 - [ ] **Headless Pipeline Test:** Implement `tests/integration/HeadlessPipelineTest.cpp` running Feed $\to$ In-Process Bus $\to$ OME $\to$ GUI Model end-to-end.
 - [ ] **Zero-Warning Verification:** Verify clean build under GCC 15 and Clang 18 with `-Wall -Wextra -Wpedantic -Wconversion -Wshadow`.
 - [ ] **Defense Readiness:** Prepare demonstration scenarios, verify all 14 design patterns against course criteria, and document benchmarks.
+- [ ] **Doxygen revision**

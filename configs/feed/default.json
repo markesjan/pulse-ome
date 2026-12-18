@@ -1,0 +1,14 @@
+{
+    "source": "synthetic",
+    "autoPlay": false,
+    "speed": 0.0,
+    "lockMemory": false,
+    "synthetic": {
+        "seed": 42,
+        "maxOrders": null,
+        "cancelPercent": 10,
+        "basePrice": 10000,
+        "meanOffset": 14.0,
+        "stdDev": 8.0
+    }
+}
