@@ -42,8 +42,12 @@ void OrderBookView::render(IRendererBridge& renderer) const {
         return;
 
     const std::size_t rows = std::max(topBids.size(), topAsks.size());
-    if (rows == 0)
+    if (rows == 0) {
         renderer.drawText("Order book is empty");
+    } else {
+        constexpr std::array<std::string_view, 4> header{"Bid Qty", "Bid Px", "Ask Px", "Ask Qty"};
+        renderer.drawTableRow(header);
+    }
 
     for (std::size_t i = 0; i < rows; ++i) {
         const std::string bidPx = i < topBids.size() ? std::to_string(topBids[i].price) : "-";
