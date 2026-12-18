@@ -17,7 +17,7 @@ static void BM_MatchingEngineMatchSingle(benchmark::State& state) {
     auto setupEngine = [n] {
         auto matchingEngine = std::make_unique<pulse::ome::MatchingEngine>(
             static_cast<std::size_t>(n + 2 * BATCH_SIZE + 1000), 20'000);
-        std::vector<pulse::ome::Trade> dummyTrades;
+        std::vector<pulse::proto::TradeEvent> dummyTrades;
         dummyTrades.reserve(static_cast<std::size_t>(n + BATCH_SIZE));
 
         for (int64_t i = 0; i < n + BATCH_SIZE; ++i) {
@@ -30,7 +30,7 @@ static void BM_MatchingEngineMatchSingle(benchmark::State& state) {
     };
 
     auto matchingEngine = setupEngine();
-    std::vector<pulse::ome::Trade> trades;
+    std::vector<pulse::proto::TradeEvent> trades;
     trades.reserve(BATCH_SIZE);
     int64_t nextId = n + BATCH_SIZE;
 
@@ -75,7 +75,7 @@ static void BM_MatchingEngineMatchSweep(benchmark::State& state) {
         pulse::ome::Price maxPrice = maxGeneratedPrice + 500;
 
         auto matchingEngine = std::make_unique<pulse::ome::MatchingEngine>(maxOrders, maxPrice);
-        std::vector<pulse::ome::Trade> dummyTrades;
+        std::vector<pulse::proto::TradeEvent> dummyTrades;
         dummyTrades.reserve(static_cast<std::size_t>(totalResting));
 
         for (int64_t i = 0; i < totalResting; ++i) {
@@ -89,7 +89,7 @@ static void BM_MatchingEngineMatchSweep(benchmark::State& state) {
     };
 
     auto matchingEngine = setupEngine();
-    std::vector<pulse::ome::Trade> trades;
+    std::vector<pulse::proto::TradeEvent> trades;
     trades.reserve(static_cast<std::size_t>(n * SWEEP_BATCH_SIZE));
     int64_t nextId = n * SWEEP_BATCH_SIZE;
 

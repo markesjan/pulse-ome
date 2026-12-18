@@ -13,7 +13,8 @@ namespace pulse::ome {
 MatchingEngine::MatchingEngine(std::size_t maxOrders, Price maxPrice)
     : orderBook(maxOrders, maxPrice), tradeIdCnt(0) {}
 
-void MatchingEngine::processOrder(const OrderMessage& orderMsg, std::vector<Trade>& trades) {
+void MatchingEngine::processOrder(const OrderMessage& orderMsg,
+                                  std::vector<proto::TradeEvent>& trades) {
     switch (orderMsg.action) {
         case EventType::New:
             orderMsg.side == Side::Buy ? processBuyOrder(orderMsg, trades)
@@ -33,7 +34,8 @@ void MatchingEngine::processOrder(const OrderMessage& orderMsg, std::vector<Trad
     }
 }
 
-void MatchingEngine::processBuyOrder(const OrderMessage& orderMsg, std::vector<Trade>& trades) {
+void MatchingEngine::processBuyOrder(const OrderMessage& orderMsg,
+                                     std::vector<proto::TradeEvent>& trades) {
     Quantity remainingQty = orderMsg.quantity;
 
     while (remainingQty > 0) {
@@ -44,8 +46,15 @@ void MatchingEngine::processBuyOrder(const OrderMessage& orderMsg, std::vector<T
 
         Quantity tradeQty = std::min(remainingQty, bestAsk->quantity);
 
-        trades.emplace_back(Trade{orderMsg.timestamp, tradeIdCnt++, orderMsg.orderId,
-                                  bestAsk->orderId, bestAsk->price, tradeQty});
+        trades.emplace_back(proto::TradeEvent{
+            .timestamp = orderMsg.timestamp,
+            .tradeId = tradeIdCnt++,
+            .makerOrderId = bestAsk->orderId,
+            .takerOrderId = orderMsg.orderId,
+            .price = bestAsk->price,
+            .quantity = tradeQty,
+            .takerSide = Side::Buy,
+        });
 
         remainingQty -= tradeQty;
         bestAsk->quantity -= tradeQty;
@@ -64,7 +73,8 @@ void MatchingEngine::processBuyOrder(const OrderMessage& orderMsg, std::vector<T
     }
 }
 
-void MatchingEngine::processSellOrder(const OrderMessage& orderMsg, std::vector<Trade>& trades) {
+void MatchingEngine::processSellOrder(const OrderMessage& orderMsg,
+                                      std::vector<proto::TradeEvent>& trades) {
     Quantity remainingQty = orderMsg.quantity;
 
     while (remainingQty > 0) {
@@ -75,8 +85,15 @@ void MatchingEngine::processSellOrder(const OrderMessage& orderMsg, std::vector<
 
         Quantity tradeQty = std::min(remainingQty, bestBid->quantity);
 
-        trades.emplace_back(Trade{orderMsg.timestamp, tradeIdCnt++, bestBid->orderId,
-                                  orderMsg.orderId, bestBid->price, tradeQty});
+        trades.emplace_back(proto::TradeEvent{
+            .timestamp = orderMsg.timestamp,
+            .tradeId = tradeIdCnt++,
+            .makerOrderId = bestBid->orderId,
+            .takerOrderId = orderMsg.orderId,
+            .price = bestBid->price,
+            .quantity = tradeQty,
+            .takerSide = Side::Sell,
+        });
 
         remainingQty -= tradeQty;
         bestBid->quantity -= tradeQty;

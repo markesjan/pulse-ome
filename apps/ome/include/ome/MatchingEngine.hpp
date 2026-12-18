@@ -12,22 +12,22 @@
 
 #include <ome/Order.hpp>
 #include <ome/OrderBook.hpp>
-#include <ome/Trade.hpp>
+#include <proto/Events.hpp>
 
 namespace pulse::ome {
 
 class MatchingEngine {
 public:
     MatchingEngine(std::size_t maxOrders, Price maxPrice);
-    void processOrder(const OrderMessage& orderMsg, std::vector<Trade>& trades);
+    void processOrder(const OrderMessage& orderMsg, std::vector<proto::TradeEvent>& trades);
     std::vector<OrderBookLevel> bookState(std::size_t depth) const;
 
 private:
     OrderBook orderBook;
     TradeId tradeIdCnt;
 
-    void processBuyOrder(const OrderMessage& orderMsg, std::vector<Trade>& trades);
-    void processSellOrder(const OrderMessage& orderMsg, std::vector<Trade>& trades);
+    void processBuyOrder(const OrderMessage& orderMsg, std::vector<proto::TradeEvent>& trades);
+    void processSellOrder(const OrderMessage& orderMsg, std::vector<proto::TradeEvent>& trades);
 };
 
 } // namespace pulse::ome

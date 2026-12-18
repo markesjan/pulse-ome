@@ -14,7 +14,7 @@ namespace pulse::ome {
 class PriceTimePriorityTest : public testing::Test {
 protected:
     MatchingEngine matchingEngine{10'000, 100'000};
-    std::vector<Trade> trades;
+    std::vector<proto::TradeEvent> trades;
 
     void verifyTop(Price askPrice, Quantity askQty, Price bidPrice, Quantity bidQty) const {
         auto state = matchingEngine.bookState(1);
@@ -53,17 +53,21 @@ TEST_F(PriceTimePriorityTest, BasicMatchingAndCancels) {
 
     ASSERT_EQ(trades.size(), 4);
 
-    EXPECT_EQ(trades[0].buyOrderId, 101);
-    EXPECT_EQ(trades[0].sellOrderId, 102);
+    EXPECT_EQ(trades[0].makerOrderId, 101);
+    EXPECT_EQ(trades[0].takerOrderId, 102);
+    EXPECT_EQ(trades[0].takerSide, Side::Sell);
     EXPECT_EQ(trades[0].quantity, 50);
-    EXPECT_EQ(trades[1].buyOrderId, 105);
-    EXPECT_EQ(trades[1].sellOrderId, 103);
+    EXPECT_EQ(trades[1].makerOrderId, 103);
+    EXPECT_EQ(trades[1].takerOrderId, 105);
+    EXPECT_EQ(trades[1].takerSide, Side::Buy);
     EXPECT_EQ(trades[1].quantity, 100);
-    EXPECT_EQ(trades[2].buyOrderId, 105);
-    EXPECT_EQ(trades[2].sellOrderId, 104);
+    EXPECT_EQ(trades[2].makerOrderId, 104);
+    EXPECT_EQ(trades[2].takerOrderId, 105);
+    EXPECT_EQ(trades[2].takerSide, Side::Buy);
     EXPECT_EQ(trades[2].quantity, 50);
-    EXPECT_EQ(trades[3].buyOrderId, 106);
-    EXPECT_EQ(trades[3].sellOrderId, 104);
+    EXPECT_EQ(trades[3].makerOrderId, 104);
+    EXPECT_EQ(trades[3].takerOrderId, 106);
+    EXPECT_EQ(trades[3].takerSide, Side::Buy);
     EXPECT_EQ(trades[3].quantity, 30);
 }
 
@@ -91,11 +95,17 @@ TEST_F(PriceTimePriorityTest, AggressiveSweepOrder) {
     verifyTop(50030, 100, 0, 0);
 
     ASSERT_EQ(trades.size(), 3);
-    EXPECT_EQ(trades[0].sellOrderId, 201);
+    EXPECT_EQ(trades[0].makerOrderId, 201);
+    EXPECT_EQ(trades[0].takerOrderId, 205);
+    EXPECT_EQ(trades[0].takerSide, Side::Buy);
     EXPECT_EQ(trades[0].quantity, 100);
-    EXPECT_EQ(trades[1].sellOrderId, 202);
+    EXPECT_EQ(trades[1].makerOrderId, 202);
+    EXPECT_EQ(trades[1].takerOrderId, 205);
+    EXPECT_EQ(trades[1].takerSide, Side::Buy);
     EXPECT_EQ(trades[1].quantity, 100);
-    EXPECT_EQ(trades[2].sellOrderId, 204);
+    EXPECT_EQ(trades[2].makerOrderId, 204);
+    EXPECT_EQ(trades[2].takerOrderId, 205);
+    EXPECT_EQ(trades[2].takerSide, Side::Buy);
     EXPECT_EQ(trades[2].quantity, 200);
 }
 
@@ -127,14 +137,17 @@ TEST_F(PriceTimePriorityTest, ComplexExecution) {
     verifyTop(0, 0, 15200, 300);
 
     ASSERT_EQ(trades.size(), 3);
-    EXPECT_EQ(trades[0].buyOrderId, 302);
-    EXPECT_EQ(trades[0].sellOrderId, 304);
+    EXPECT_EQ(trades[0].makerOrderId, 302);
+    EXPECT_EQ(trades[0].takerOrderId, 304);
+    EXPECT_EQ(trades[0].takerSide, Side::Sell);
     EXPECT_EQ(trades[0].quantity, 300);
-    EXPECT_EQ(trades[1].buyOrderId, 306);
-    EXPECT_EQ(trades[1].sellOrderId, 304);
+    EXPECT_EQ(trades[1].makerOrderId, 304);
+    EXPECT_EQ(trades[1].takerOrderId, 306);
+    EXPECT_EQ(trades[1].takerSide, Side::Buy);
     EXPECT_EQ(trades[1].quantity, 100);
-    EXPECT_EQ(trades[2].buyOrderId, 306);
-    EXPECT_EQ(trades[2].sellOrderId, 303);
+    EXPECT_EQ(trades[2].makerOrderId, 303);
+    EXPECT_EQ(trades[2].takerOrderId, 306);
+    EXPECT_EQ(trades[2].takerSide, Side::Buy);
     EXPECT_EQ(trades[2].quantity, 200);
 }
 
@@ -152,9 +165,11 @@ TEST_F(PriceTimePriorityTest, TimePriorityWithinLevel) {
     verifyTop(0, 0, 10000, 50);
 
     ASSERT_EQ(trades.size(), 2);
-    EXPECT_EQ(trades[0].buyOrderId, 401);
+    EXPECT_EQ(trades[0].makerOrderId, 401);
+    EXPECT_EQ(trades[0].takerSide, Side::Sell);
     EXPECT_EQ(trades[0].quantity, 100);
-    EXPECT_EQ(trades[1].buyOrderId, 402);
+    EXPECT_EQ(trades[1].makerOrderId, 402);
+    EXPECT_EQ(trades[1].takerSide, Side::Sell);
     EXPECT_EQ(trades[1].quantity, 50);
 }
 
@@ -191,8 +206,9 @@ TEST_F(PriceTimePriorityTest, FullSweepAndRest) {
                                 trades);
 
     ASSERT_EQ(trades.size(), 2);
-    EXPECT_EQ(trades[1].buyOrderId, 602);
-    EXPECT_EQ(trades[1].sellOrderId, 603);
+    EXPECT_EQ(trades[1].makerOrderId, 602);
+    EXPECT_EQ(trades[1].takerOrderId, 603);
+    EXPECT_EQ(trades[1].takerSide, Side::Sell);
     EXPECT_EQ(trades[1].quantity, 50);
 }
 

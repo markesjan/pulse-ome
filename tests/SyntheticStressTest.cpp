@@ -47,7 +47,7 @@ std::vector<OrderMessage> generateOrders(std::uint32_t seed,
 class SyntheticStressTest : public testing::Test {
 protected:
     MatchingEngine matchingEngine{150'000, 20'000};
-    std::vector<Trade> trades;
+    std::vector<proto::TradeEvent> trades;
 
     void SetUp() override { trades.reserve(100'000); }
 };

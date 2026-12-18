@@ -46,7 +46,7 @@ static void BM_MatchingEngineFullWorkload(benchmark::State& state) {
     auto setupEngine = [n] {
         auto matchingEngine = std::make_unique<pulse::ome::MatchingEngine>(
             static_cast<std::size_t>(2 * n + BATCH_SIZE + 1000), 12'000);
-        std::vector<pulse::ome::Trade> dummyTrades;
+        std::vector<pulse::proto::TradeEvent> dummyTrades;
         dummyTrades.reserve(static_cast<std::size_t>(n));
 
         for (int64_t i = 0; i < n / 2; ++i) {
@@ -63,7 +63,7 @@ static void BM_MatchingEngineFullWorkload(benchmark::State& state) {
     };
 
     auto matchingEngine = setupEngine();
-    std::vector<pulse::ome::Trade> trades;
+    std::vector<pulse::proto::TradeEvent> trades;
     trades.reserve(BATCH_SIZE);
 
     while (state.KeepRunningBatch(BATCH_SIZE)) {

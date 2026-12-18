@@ -15,7 +15,7 @@ namespace pulse::ome {
 class MatchingEngineTest : public testing::Test {
 protected:
     MatchingEngine engine{10'000, 20'000};
-    std::vector<Trade> trades;
+    std::vector<proto::TradeEvent> trades;
 
     static OrderMessage makeOrder(OrderId id,
                                   Price p,
@@ -53,8 +53,9 @@ TEST_F(MatchingEngineTest, ProcessOrderBidExactMatchGeneratesTrade) {
     engine.processOrder(makeOrder(2, 10000, 50, Side::Buy), trades);
 
     ASSERT_EQ(trades.size(), 1);
-    EXPECT_EQ(trades[0].buyOrderId, 2);
-    EXPECT_EQ(trades[0].sellOrderId, 1);
+    EXPECT_EQ(trades[0].makerOrderId, 1);
+    EXPECT_EQ(trades[0].takerOrderId, 2);
+    EXPECT_EQ(trades[0].takerSide, Side::Buy);
     EXPECT_EQ(trades[0].price, 10000);
     EXPECT_EQ(trades[0].quantity, 50);
 
@@ -67,8 +68,9 @@ TEST_F(MatchingEngineTest, ProcessOrderAskExactMatchGeneratesTrade) {
     engine.processOrder(makeOrder(2, 10000, 50, Side::Sell), trades);
 
     ASSERT_EQ(trades.size(), 1);
-    EXPECT_EQ(trades[0].buyOrderId, 1);
-    EXPECT_EQ(trades[0].sellOrderId, 2);
+    EXPECT_EQ(trades[0].makerOrderId, 1);
+    EXPECT_EQ(trades[0].takerOrderId, 2);
+    EXPECT_EQ(trades[0].takerSide, Side::Sell);
     EXPECT_EQ(trades[0].price, 10000);
     EXPECT_EQ(trades[0].quantity, 50);
 }
@@ -110,15 +112,21 @@ TEST_F(MatchingEngineTest, ProcessOrderBidConsumesMultipleAsks) {
 
     ASSERT_EQ(trades.size(), 3);
 
-    EXPECT_EQ(trades[0].sellOrderId, 1);
+    EXPECT_EQ(trades[0].makerOrderId, 1);
+    EXPECT_EQ(trades[0].takerOrderId, 4);
+    EXPECT_EQ(trades[0].takerSide, Side::Buy);
     EXPECT_EQ(trades[0].price, 10000);
     EXPECT_EQ(trades[0].quantity, 50);
 
-    EXPECT_EQ(trades[1].sellOrderId, 2);
+    EXPECT_EQ(trades[1].makerOrderId, 2);
+    EXPECT_EQ(trades[1].takerOrderId, 4);
+    EXPECT_EQ(trades[1].takerSide, Side::Buy);
     EXPECT_EQ(trades[1].price, 10100);
     EXPECT_EQ(trades[1].quantity, 50);
 
-    EXPECT_EQ(trades[2].sellOrderId, 3);
+    EXPECT_EQ(trades[2].makerOrderId, 3);
+    EXPECT_EQ(trades[2].takerOrderId, 4);
+    EXPECT_EQ(trades[2].takerSide, Side::Buy);
     EXPECT_EQ(trades[2].price, 10200);
     EXPECT_EQ(trades[2].quantity, 20);
 
@@ -137,15 +145,21 @@ TEST_F(MatchingEngineTest, ProcessOrderAskConsumesMultipleBids) {
 
     ASSERT_EQ(trades.size(), 3);
 
-    EXPECT_EQ(trades[0].buyOrderId, 1);
+    EXPECT_EQ(trades[0].makerOrderId, 1);
+    EXPECT_EQ(trades[0].takerOrderId, 4);
+    EXPECT_EQ(trades[0].takerSide, Side::Sell);
     EXPECT_EQ(trades[0].price, 10200);
     EXPECT_EQ(trades[0].quantity, 50);
 
-    EXPECT_EQ(trades[1].buyOrderId, 2);
+    EXPECT_EQ(trades[1].makerOrderId, 2);
+    EXPECT_EQ(trades[1].takerOrderId, 4);
+    EXPECT_EQ(trades[1].takerSide, Side::Sell);
     EXPECT_EQ(trades[1].price, 10100);
     EXPECT_EQ(trades[1].quantity, 50);
 
-    EXPECT_EQ(trades[2].buyOrderId, 3);
+    EXPECT_EQ(trades[2].makerOrderId, 3);
+    EXPECT_EQ(trades[2].takerOrderId, 4);
+    EXPECT_EQ(trades[2].takerSide, Side::Sell);
     EXPECT_EQ(trades[2].price, 10000);
     EXPECT_EQ(trades[2].quantity, 20);
 
