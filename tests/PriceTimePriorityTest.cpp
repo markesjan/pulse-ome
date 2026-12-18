@@ -7,9 +7,9 @@
  */
 
 #include <gtest/gtest.h>
-#include "MatchingEngine.hpp"
+#include <ome/MatchingEngine.hpp>
 
-namespace engine {
+namespace pulse::ome {
 
 class PriceTimePriorityTest : public testing::Test {
 protected:
@@ -216,4 +216,4 @@ TEST_F(PriceTimePriorityTest, CancelNonExistentOrAlreadyFilled) {
     ASSERT_EQ(trades.size(), 1);
 }
 
-} // namespace engine
+} // namespace pulse::ome

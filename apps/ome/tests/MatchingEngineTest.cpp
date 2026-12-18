@@ -8,9 +8,9 @@
 
 #include <gtest/gtest.h>
 
-#include "MatchingEngine.hpp"
+#include <ome/MatchingEngine.hpp>
 
-namespace engine {
+namespace pulse::ome {
 
 class MatchingEngineTest : public testing::Test {
 protected:
@@ -189,4 +189,4 @@ TEST_F(MatchingEngineTest, GetBookStateReturnsCorrectDepth) {
     EXPECT_EQ(state[1].askPrice, 10200);
 }
 
-} // namespace engine
+} // namespace pulse::ome

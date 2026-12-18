@@ -1,18 +1,11 @@
 add_library(pulse_ome_lib
-        src/Application.cpp
-        src/ConfigParser.cpp
-        src/LobsterOrderLoader.cpp
-        src/LobsterStateLoader.cpp
         src/MatchingEngine.cpp
         src/OrderBook.cpp
-        src/OrderGenerator.cpp
         src/OrderIdMapper.cpp
         src/PriceBitset.cpp
-        src/ResultWriter.cpp
 )
 
 add_library(pulse::ome ALIAS pulse_ome_lib)
-add_library(pulse::ome_lib ALIAS pulse_ome_lib)
 
 target_include_directories(pulse_ome_lib
         PUBLIC

@@ -6,9 +6,9 @@
  * @brief Implementation of the MatchingEngine class.
  */
 
-#include "MatchingEngine.hpp"
+#include <ome/MatchingEngine.hpp>
 
-namespace engine {
+namespace pulse::ome {
 
 MatchingEngine::MatchingEngine(std::size_t maxOrders, Price maxPrice)
     : orderBook(maxOrders, maxPrice), tradeIdCnt(0) {}
@@ -99,4 +99,4 @@ std::vector<OrderBookLevel> MatchingEngine::bookState(std::size_t depth) const {
     return orderBook.bookState(depth);
 }
 
-} // namespace engine
+} // namespace pulse::ome

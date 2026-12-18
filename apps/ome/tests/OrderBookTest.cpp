@@ -8,9 +8,9 @@
 
 #include <gtest/gtest.h>
 
-#include "OrderBook.hpp"
+#include <ome/OrderBook.hpp>
 
-namespace engine {
+namespace pulse::ome {
 
 class OrderBookTest : public testing::Test {
 protected:
@@ -195,4 +195,4 @@ TEST_F(OrderBookTest, BookStateReturnsCorrectAggregatedDepths) {
     EXPECT_EQ(state[2].askQty, 0);
 }
 
-} // namespace engine
+} // namespace pulse::ome

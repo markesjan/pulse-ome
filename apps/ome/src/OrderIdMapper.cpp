@@ -6,11 +6,11 @@
  * @brief Implementation of the OrderIdMapper class.
  */
 
-#include "OrderIdMapper.hpp"
+#include <ome/OrderIdMapper.hpp>
 
 #include <stdexcept>
 
-namespace engine {
+namespace pulse::ome {
 
 OrderIdMapper::OrderIdMapper(std::size_t maxOrders) : nextInternalId(0) {
     externalToInternalId.reserve(maxOrders);
@@ -38,4 +38,4 @@ OrderId OrderIdMapper::toExternal(OrderId internalId) const {
     throw std::out_of_range("Unknown internal order ID");
 }
 
-} // namespace engine
+} // namespace pulse::ome
